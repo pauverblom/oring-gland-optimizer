@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>O-ring Piston Gland — Calculator &amp; Optimizer</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><circle cx="16" cy="16" r="11" fill="none" stroke="currentColor" stroke-width="5"/></svg>
+    <div>
+      <h1>O-ring Piston Gland</h1>
+      <p>Piston working seal · tolerances H8 / f7 / h9 · Ceetak-calculator formulas</p>
+    </div>
+  </div>
+  <nav class="tabs" role="tablist">
+    <button role="tab" class="tab active" data-tab="check" aria-selected="true">Check design</button>
+    <button role="tab" class="tab" data-tab="optimize" aria-selected="false">Optimize</button>
+  </nav>
+  <div class="service">
+    <div class="seg" role="radiogroup" aria-label="Service">
+      <button class="seg-btn active" data-service="dynamic">Dynamic</button>
+      <button class="seg-btn" data-service="static">Static</button>
+    </div>
+    <label class="check" title="Also require elongation &gt; 0 and circumferential compression ≤ 3 % (page help-text guidance)">
+      <input type="checkbox" id="strict"> Strict guidance
+    </label>
+  </div>
+</header>
+
+<!-- ============ CHECK DESIGN ============ -->
+<main id="tab-check" class="panel active">
+  <section class="card inputs">
+    <h2>Dimensions <span class="unit">mm</span></h2>
+    <div class="group">
+      <h3>O-ring</h3>
+      <div class="field" data-k="A"><label for="A">Inside diameter <b>A</b></label><input id="A" type="number" step="0.01" value="89.5"><small class="tol"></small></div>
+      <div class="field" data-k="B"><label for="B">Cross-section <b>B</b></label><input id="B" type="number" step="0.01" value="3.53"><small class="tol"></small></div>
+    </div>
+    <div class="group">
+      <h3>Housing</h3>
+      <div class="field" data-k="C"><label for="C">Bore diameter <b>C</b> <i>H8</i></label><input id="C" type="number" step="0.01" value="98"><small class="tol"></small></div>
+      <div class="field" data-k="D"><label for="D">Piston diameter <b>D</b> <i>f7</i></label><input id="D" type="number" step="0.01" value="98"><small class="tol"></small></div>
+    </div>
+    <div class="group">
+      <h3>Groove</h3>
+      <div class="field" data-k="E"><label for="E">Groove diameter <b>E</b> <i>h9</i></label><input id="E" type="number" step="0.01" value="92.2"><small class="tol"></small></div>
+      <div class="field" data-k="F"><label for="F">Groove width <b>F</b></label><input id="F" type="number" step="0.1" value="4.8"><small class="tol"></small></div>
+      <div class="field" data-k="G"><label for="G">Root radius <b>G</b></label><input id="G" type="number" step="0.1" value="0.3"><small class="tol"></small></div>
+    </div>
+  </section>
+
+  <section class="results">
+    <div id="status" class="status"></div>
+    <div class="card diagram-card">
+      <svg id="diagram" viewBox="0 0 560 230" role="img" aria-label="Gland cross-section"></svg>
+      <div class="legend">
+        <span><i class="sw ring"></i>Installed (compressed) section</span>
+        <span><i class="sw free"></i>Free section after stretch</span>
+      </div>
+    </div>
+    <div class="card">
+      <table class="metrics">
+        <thead><tr><th>Check</th><th class="num">Min</th><th class="num">Max</th><th class="barcol">Within tolerance range <span class="hint">shaded = allowed</span></th><th></th></tr></thead>
+        <tbody id="metrics"></tbody>
+      </table>
+      <div class="extra" id="extra"></div>
+    </div>
+  </section>
+</main>
+
+<!-- ============ OPTIMIZE ============ -->
+<main id="tab-optimize" class="panel">
+  <section class="card inputs">
+    <div class="card-head tight">
+      <h2>Search space <span class="unit">mm</span></h2>
+      <button id="loadCheck" class="open" title="Copy A–G from the Check design tab into the values below">Use current design</button>
+    </div>
+    <p class="hint lead">Tick <b>Fixed</b> to hold a dimension at one value. Untick it to search a range.</p>
+    <div id="vars" class="vars"></div>
+
+    <div class="group">
+      <h3>Groove width rules</h3>
+      <div class="field"><label for="oWmax">Auto max width <span class="hint">× B</span></label><input id="oWmax" type="number" step="0.1" value="2"></div>
+      <div class="field"><label for="oFill">Target max fill <span class="hint">%</span></label><input id="oFill" type="number" step="1" value="75"></div>
+      <p class="hint note">If F is free, the search uses the narrowest width that passes (min F) and recommends the narrowest width that keeps fill under the target.</p>
+    </div>
+
+    <div class="run">
+      <button id="run" class="primary">Find feasible designs</button>
+      <small id="estimate" class="hint"></small>
+      <div class="progress" hidden><div></div></div>
+    </div>
+  </section>
+
+  <section class="results">
+    <div id="ostatus" class="status neutral">Choose what to keep fixed, set the ranges, and press <b>Find feasible designs</b>.</div>
+    <div class="card" id="chartCard" hidden>
+      <div class="card-head">
+        <h2>Feasible region</h2>
+        <label class="axis">X <select id="axX"></select></label>
+        <label class="axis">Y <select id="axY"></select></label>
+        <span class="hint">Each dot is the best design at that point, coloured by margin. Click a dot to open it.</span>
+      </div>
+      <div class="chart-wrap">
+        <canvas id="chart" height="320"></canvas>
+        <div id="tip" class="tip" hidden></div>
+      </div>
+      <div class="scale"><span>tight</span><i></i><span>most margin</span></div>
+    </div>
+    <div class="card" id="summaryCard" hidden>
+      <div class="card-head"><h2>Grouped by</h2><select id="groupBy"></select></div>
+      <div class="scroll"><table class="grid" id="summary"></table></div>
+    </div>
+    <div class="card" id="topCard" hidden>
+      <div class="card-head">
+        <h2>Best designs</h2>
+        <span class="hint">Sorted by margin, the smallest distance of any check to its limit across the full tolerance stack. Highlighted columns were searched.</span>
+      </div>
+      <div class="scroll"><table class="grid" id="top"></table></div>
+    </div>
+  </section>
+</main>
+
+<script src="oring.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
